@@ -1,0 +1,133 @@
+{% extends "admin_base.html" %}
+
+{% block title %}VK Посты - Админ-панель{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">📱 Управление VK постами</h1>
+    <form action="/admin/vkpost/update" method="POST" style="display: inline;">
+        <button type="submit" class="btn btn-secondary">🔄 Обновить посты</button>
+    </form>
+</div>
+
+<div class="card">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>ID поста</th>
+                <th>Текст</th>
+                <th>Тип медиа</th>
+                <th>Дата</th>
+                <th>Статистика</th>
+                <th>Статус</th>
+                <th>Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for post in posts %}
+            <tr>
+                <td>
+                    <strong>{{ post.post_id }}</strong>
+                    <br>
+                    <small style="color: #6c757d;">owner: {{ post.owner_id }}</small>
+                </td>
+                <td>
+                    <div style="max-width: 300px; max-height: 100px; overflow: hidden;">
+                        {{ post.text[:150] }}{% if post.text|length > 150 %}...{% endif %}
+                    </div>
+                </td>
+                <td>
+                    <span class="media-type-badge {{ post.media_type }}">
+                        {% if post.media_type == 'photo' %}📷
+                        {% elif post.media_type == 'video' %}🎬
+                        {% elif post.media_type == 'album' %}🖼️
+                        {% elif post.media_type == 'link' %}🔗
+                        {% else %}📝{% endif %}
+                        {{ post.media_type or 'Текст' }}
+                    </span>
+                </td>
+                <td>{{ post.date.strftime('%d.%m.%Y %H:%M') }}</td>
+                <td>
+                    <div style="font-size: 0.9rem;">
+                        <span title="Просмотры">👁️ {{ post.views }}</span><br>
+                        <span title="Лайки">❤️ {{ post.likes }}</span><br>
+                        <span title="Репосты">🔄 {{ post.reposts }}</span><br>
+                        <span title="Комментарии">💬 {{ post.comments }}</span>
+                    </div>
+                </td>
+                <td>
+                    <span class="status-badge {{ 'active' if post.is_active else 'inactive' }}">
+                        {{ 'Активен' if post.is_active else 'Скрыт' }}
+                    </span>
+                </td>
+                <td class="actions">
+                    <form action="/admin/vkpost/{{ post.id }}/toggle" method="POST" style="display: inline;">
+                        <button type="submit" class="action-btn {{ 'toggle' if post.is_active else 'edit' }}">
+                            {{ '👁️' if post.is_active else '👁️‍🗨️' }}
+                        </button>
+                    </form>
+                    <a href="https://vk.com/wall{{ post.owner_id }}_{{ post.post_id }}" 
+                       target="_blank" class="action-btn edit" title="Открыть в VK">🔗</a>
+                    <form action="/admin/vkpost/{{ post.id }}/delete" method="POST" style="display: inline;" onsubmit="return confirm('Вы уверены, что хотите удалить этот пост?');">
+                        <button type="submit" class="action-btn delete" title="Удалить">🗑️</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="7" style="text-align: center; padding: 40px;">
+                    <p>Посты не найдены</p>
+                    <form action="/admin/vkpost/update" method="POST" style="display: inline;">
+                        <button type="submit" class="btn">Загрузить посты из VK</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<style>
+.media-type-badge {
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.media-type-badge.photo {
+    background: #d4edff;
+    color: #004085;
+}
+
+.media-type-badge.video {
+    background: #ffe6e6;
+    color: #721c24;
+}
+
+.media-type-badge.album {
+    background: #e6ffe6;
+    color: #155724;
+}
+
+.media-type-badge.link {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.media-type-badge.text {
+    background: #f8f9fa;
+    color: #6c757d;
+}
+
+.action-btn.delete {
+    background: #dc3545;
+    color: white;
+}
+
+.action-btn.delete:hover {
+    background: #c82333;
+}
+</style>
+{% endblock %}

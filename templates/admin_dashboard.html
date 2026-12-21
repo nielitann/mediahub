@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админ-панель - Медиахаб</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f5f6fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .admin-header {
+            background: linear-gradient(135deg, #2d1b69 0%, #1a0b2e 100%);
+            color: white;
+            padding: 20px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .admin-nav {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .admin-nav h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .admin-nav ul {
+            display: flex;
+            list-style: none;
+            gap: 30px;
+        }
+
+        .admin-nav a {
+            color: white;
+            text-decoration: none;
+            padding: 10px 15px;
+            border-radius: 8px;
+            transition: background 0.3s ease;
+        }
+
+        .admin-nav a:hover {
+            background: rgba(255,255,255,0.1);
+        }
+
+        .admin-nav a.active {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+
+        .admin-container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #2d1b69;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .recent-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 25px;
+            color: #2d1b69;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .feedback-list {
+            display: grid;
+            gap: 20px;
+        }
+
+        .feedback-item {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #8a6eff;
+        }
+
+        .feedback-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+
+        .feedback-name {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: #2d1b69;
+        }
+
+        .feedback-phone {
+            color: #666;
+            direction: ltr;
+        }
+
+        .feedback-meta {
+            display: flex;
+            gap: 15px;
+            font-size: 0.9rem;
+            color: #888;
+        }
+
+        .admin-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 40px;
+        }
+
+        .action-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .action-card:hover {
+            border-color: #8a6eff;
+            transform: translateY(-3px);
+        }
+
+        .action-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+
+        .action-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #2d1b69;
+        }
+
+        .action-description {
+            color: #666;
+            margin-bottom: 20px;
+        }
+
+        .action-btn {
+            background: linear-gradient(135deg, #8a6eff, #6a45ff);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(138, 110, 255, 0.4);
+        }
+
+        .superadmin-badge {
+            background: #ff6b6b;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .no-data {
+            text-align: center;
+            color: #888;
+            padding: 40px;
+            font-style: italic;
+        }
+
+        @media (max-width: 768px) {
+            .admin-nav {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .admin-nav ul {
+                flex-wrap: wrap;
+                gap: 10px;
+                justify-content: center;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .admin-actions {
+                grid-template-columns: 1fr;
+            }
+
+            .feedback-header {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="admin-header">
+        <nav class="admin-nav">
+            <h1>📊 Админ-панель Медиахаб</h1>
+            
+            <ul>
+                <li><a href="/admin/dashboard" class="active">Дашборд</a></li>
+                <li><a href="/admin/works/">Работы</a></li>
+                <li><a href="/admin/heroslide/">Слайды</a></li>
+                <li><a href="/admin/feedback/">Заявки</a></li>
+                <li><a href="/admin/vkpost/">VK посты</a></li>
+                {% if is_superadmin %}
+                <li><a href="/admin/adminuser/">Администраторы</a></li>
+                {% endif %}
+            </ul>
+            
+            <div class="user-info">
+                <span>Вы вошли как: <strong>{{ session.admin_username }}</strong></span>
+                {% if is_superadmin %}
+                <span class="superadmin-badge">Суперадмин</span>
+                {% endif %}
+                <a href="/admin/logout" class="logout-btn">Выйти</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="admin-container">
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-number">{{ stats.works_count }}</div>
+                <div class="stat-label">Работ</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ stats.slides_count }}</div>
+                <div class="stat-label">Слайдов</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ stats.feedback_count }}</div>
+                <div class="stat-label">Новых заявок</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number">{{ stats.vk_posts_count }}</div>
+                <div class="stat-label">VK постов</div>
+            </div>
+        </div>
+
+        <div class="recent-section">
+            <h2 class="section-title">📝 Недавние заявки</h2>
+            <div class="feedback-list">
+                {% if recent_feedback %}
+                    {% for feedback in recent_feedback %}
+                    <div class="feedback-item">
+                        <div class="feedback-header">
+                            <div class="feedback-name">{{ feedback.name }}</div>
+                            <div class="feedback-phone">{{ feedback.phone }}</div>
+                        </div>
+                        <div class="feedback-meta">
+                            <span>{{ feedback.created_at.strftime('%d.%m.%Y %H:%M') }}</span>
+                            <span>IP: {{ feedback.ip_address }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="no-data">Нет новых заявок</div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="admin-actions">
+            <div class="action-card">
+                <div class="action-icon">🎨</div>
+                <h3 class="action-title">Управление работами</h3>
+                <p class="action-description">Добавление, редактирование и удаление работ команды</p>
+                <a href="/admin/works/" class="action-btn">Перейти к работам</a>
+            </div>
+
+            <div class="action-card">
+                <div class="action-icon">🖼️</div>
+                <h3 class="action-title">Слайды героя</h3>
+                <p class="action-description">Управление слайдами на главной странице</p>
+                <a href="/admin/heroslide/" class="action-btn">Управление слайдами</a>
+            </div>
+
+            <div class="action-card">
+                <div class="action-icon">📋</div>
+                <h3 class="action-title">Обратная связь</h3>
+                <p class="action-description">Просмотр и обработка заявок от пользователей</p>
+                <a href="/admin/feedback/" class="action-btn">Просмотр заявок</a>
+            </div>
+
+            {% if is_superadmin %}
+            <div class="action-card">
+                <div class="action-icon">👥</div>
+                <h3 class="action-title">Администраторы</h3>
+                <p class="action-description">Управление учетными записями администраторов</p>
+                <a href="/admin/adminuser/" class="action-btn">Управление админами</a>
+            </div>
+            {% endif %}
+        </div>
+    </main>
+</body>
+</html>

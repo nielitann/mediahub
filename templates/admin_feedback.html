@@ -1,0 +1,121 @@
+{% extends "admin_base.html" %}
+
+{% block title %}Заявки - Админ-панель{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">📋 Управление заявками</h1>
+</div>
+
+<div class="card">
+    <div style="margin-bottom: 20px;">
+        <span class="btn-group">
+            <a href="/admin/feedback/?filter=new" class="btn {{ 'btn-secondary' if not request.args.get('filter') or request.args.get('filter') == 'new' else '' }}">
+                Новые ({{ (all_feedback or feedback_list)|selectattr('is_processed', 'equalto', false)|list|length }})
+            </a>
+            <a href="/admin/feedback/?filter=processed" class="btn {{ 'btn-secondary' if request.args.get('filter') == 'processed' else '' }}">
+                Обработанные ({{ (all_feedback or feedback_list)|selectattr('is_processed', 'equalto', true)|list|length }})
+            </a>
+            <a href="/admin/feedback/?filter=all" class="btn {{ 'btn-secondary' if request.args.get('filter') == 'all' else '' }}">
+                Все ({{ (all_feedback or feedback_list)|length }})
+            </a>
+        </span>
+    </div>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Имя</th>
+                <th>Телефон</th>
+                <th>Дата</th>
+                <th>IP адрес</th>
+                <th>Статус</th>
+                <th>Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for feedback in feedback_list %}
+            <tr>
+                <td>
+                    <strong>{{ feedback.name }}</strong>
+                </td>
+                <td>
+                    <a href="tel:{{ feedback.phone }}" style="color: #2d1b69; text-decoration: none;">
+                        {{ feedback.phone }}
+                    </a>
+                </td>
+                <td>{{ feedback.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
+                <td>
+                    <code style="font-size: 0.8rem;">{{ feedback.ip_address }}</code>
+                    {% if feedback.user_agent %}
+                    <br>
+                    <small style="color: #6c757d; font-size: 0.7rem;">
+                        {{ feedback.user_agent[:30] }}...
+                    </small>
+                    {% endif %}
+                </td>
+                <td>
+                    <span class="status-badge {{ 'processed' if feedback.is_processed else 'new' }}">
+                        {{ 'Обработана' if feedback.is_processed else 'Новая' }}
+                    </span>
+                </td>
+                <td class="actions">
+                    {% if not feedback.is_processed %}
+                    <form action="/admin/feedback/{{ feedback.id }}/process" method="POST" style="display: inline;">
+                        <button type="submit" class="action-btn toggle" title="Отметить как обработанную">
+                            ✓
+                        </button>
+                    </form>
+                    {% endif %}
+                    <form action="/admin/feedback/{{ feedback.id }}/delete" method="POST" style="display: inline;">
+                        <button type="submit" class="action-btn delete" 
+                                onclick="return confirm('Вы уверены, что хотите удалить эту заявку?')">🗑️</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="6" style="text-align: center; padding: 40px;">
+                    <p>Заявки не найдены</p>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<style>
+.status-badge.new {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.status-badge.processed {
+    background: #d4edda;
+    color: #155724;
+}
+
+.btn-group {
+    display: inline-flex;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 2px solid #8a6eff;
+}
+
+.btn-group .btn {
+    border-radius: 0;
+    margin: 0;
+    border: none;
+}
+
+.btn-group .btn.btn-secondary {
+    background: #8a6eff;
+    color: white;
+}
+
+.btn-group .btn:not(.btn-secondary) {
+    background: white;
+    color: #8a6eff;
+}
+</style>
+{% endblock %}

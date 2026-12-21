@@ -1,0 +1,7 @@
+Flask==2.3.3
+Flask-SQLAlchemy==3.0.5
+Flask-MySQLdb==1.0.1
+PyMySQL==1.0.3
+Werkzeug==2.3.7
+requests==2.31.0
+python-dotenv==1.0.0

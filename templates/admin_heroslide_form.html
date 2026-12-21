@@ -1,0 +1,66 @@
+
+{% extends "admin_base.html" %}
+
+{% block title %}{{ 'Редактирование' if slide else 'Создание' }} слайда - Админ-панель{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">{{ '✏️ Редактирование слайда' if slide else '🖼️ Создание слайда' }}</h1>
+    <a href="/admin/heroslide/" class="btn btn-secondary">← Назад к списку</a>
+</div>
+
+<div class="card">
+    <form method="POST" enctype="multipart/form-data">
+        <div class="form-group">
+            <label class="form-label">Заголовок слайда</label>
+            <input type="text" name="title" class="form-control" 
+                   value="{{ slide.title if slide }}" 
+                   placeholder="Необязательное поле">
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Описание слайда</label>
+            <textarea name="description" class="form-control" rows="3" 
+                      placeholder="Необязательное поле">{{ slide.description if slide }}</textarea>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Порядок отображения</label>
+            <input type="number" name="order" class="form-control" 
+                   value="{{ slide.order if slide else 0 }}" min="0" max="100">
+            <small style="color: #666;">Чем меньше число, тем раньше показывается слайд</small>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">
+                {{ 'Заменить изображение' if slide else 'Изображение слайда *' }}
+            </label>
+            <input type="file" name="image_file" class="form-control" 
+                   accept=".jpg,.jpeg,.png,.gif,.webp" {{ 'required' if not slide }}>
+            {% if slide %}
+            <small>Текущее изображение:</small><br>
+            <img src="{{ url_for('static', filename='uploads/slides/' + slide.image_filename) }}" 
+                 alt="{{ slide.title }}" 
+                 style="max-width: 300px; margin-top: 10px; border-radius: 8px;"
+                 onerror="this.src='https://via.placeholder.com/300x150/2d1b69/ffffff?text=Слайд'">
+            {% endif %}
+        </div>
+
+        <div class="form-group">
+            <button type="submit" class="btn">
+                {{ 'Сохранить изменения' if slide else 'Создать слайд' }}
+            </button>
+        </div>
+    </form>
+</div>
+
+<div class="card" style="margin-top: 20px;">
+    <h4>📋 Требования к изображениям</h4>
+    <ul style="color: #666;">
+        <li>Форматы: JPG, PNG, GIF, WebP</li>
+        <li>Рекомендуемый размер: 1200x600 пикселей</li>
+        <li>Максимальный размер файла: 16MB</li>
+        <li>Соотношение сторон: 2:1 (ширина в 2 раза больше высоты)</li>
+    </ul>
+</div>
+{% endblock %}

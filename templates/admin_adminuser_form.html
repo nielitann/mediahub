@@ -1,0 +1,135 @@
+
+{% extends "admin_base.html" %}
+
+{% block title %}{{ 'Редактирование' if admin_user else 'Создание' }} администратора - Админ-панель{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">{{ '✏️ Редактирование администратора' if admin_user else '👥 Создание администратора' }}</h1>
+    <a href="/admin/adminuser/" class="btn btn-secondary">← Назад к списку</a>
+</div>
+
+<div class="card">
+    <form method="POST">
+        <div class="form-group">
+            <label class="form-label">Логин *</label>
+            <input type="text" name="username" class="form-control" 
+                   value="{{ admin_user.username if admin_user }}" required
+                   {{ 'readonly' if admin_user and admin_user.id == session.admin_id }}>
+            <small style="color: #666;">Логин должен быть уникальным</small>
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Пароль {{ '' if admin_user else '*' }}</label>
+            <input type="password" name="password" class="form-control" 
+                   {{ 'required' if not admin_user }}
+                   placeholder="{{ 'Оставьте пустым, чтобы не менять' if admin_user else 'Введите пароль' }}">
+            {% if admin_user %}
+            <small style="color: #666;">Заполните только если хотите изменить пароль</small>
+            {% endif %}
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Полное имя</label>
+            <input type="text" name="full_name" class="form-control" 
+                   value="{{ admin_user.full_name if admin_user }}"
+                   placeholder="Необязательное поле">
+        </div>
+
+        <div class="form-group">
+            <label class="form-label">Email</label>
+            <input type="email" name="email" class="form-control" 
+                   value="{{ admin_user.email if admin_user }}"
+                   placeholder="Необязательное поле">
+        </div>
+
+        <div class="form-group">
+            <div class="checkbox-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" name="is_superadmin" 
+                           {{ 'checked' if admin_user and admin_user.is_superadmin }}
+                           {{ 'disabled' if admin_user and admin_user.id == session.admin_id }}>
+                    <span class="checkmark"></span>
+                    Суперадминистратор
+                </label>
+                <small style="color: #666; display: block; margin-top: 5px;">
+                    Суперадминистраторы имеют полный доступ ко всем функциям
+                </small>
+            </div>
+        </div>
+
+        {% if admin_user %}
+        <div class="form-group">
+            <div class="checkbox-group">
+                <label class="checkbox-label">
+                    <input type="checkbox" name="is_active" 
+                           {{ 'checked' if admin_user.is_active }}
+                           {{ 'disabled' if admin_user and admin_user.id == session.admin_id }}>
+                    <span class="checkmark"></span>
+                    Активный аккаунт
+                </label>
+                <small style="color: #666; display: block; margin-top: 5px;">
+                    Неактивные администраторы не могут входить в систему
+                </small>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="form-group">
+            <button type="submit" class="btn">
+                {{ 'Сохранить изменения' if admin_user else 'Создать администратора' }}
+            </button>
+        </div>
+    </form>
+</div>
+
+<style>
+.checkbox-group {
+    margin: 10px 0;
+}
+
+.checkbox-label {
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.checkbox-label input[type="checkbox"] {
+    margin-right: 10px;
+    width: 18px;
+    height: 18px;
+}
+
+.checkmark {
+    width: 18px;
+    height: 18px;
+    background: #f8f9fa;
+    border: 2px solid #dee2e6;
+    border-radius: 3px;
+    margin-right: 10px;
+    position: relative;
+}
+
+.checkbox-label input[type="checkbox"]:checked + .checkmark {
+    background: #8a6eff;
+    border-color: #8a6eff;
+}
+
+.checkbox-label input[type="checkbox"]:checked + .checkmark::after {
+    content: '✓';
+    position: absolute;
+    color: white;
+    font-size: 12px;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.checkbox-label input[type="checkbox"]:disabled + .checkmark {
+    background: #e9ecef;
+    border-color: #ced4da;
+    cursor: not-allowed;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,96 @@
+
+{% extends "admin_base.html" %}
+
+{% block title %}Слайды - Админ-панель{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1 class="page-title">🖼️ Управление слайдами</h1>
+    <a href="/admin/heroslide/create" class="btn">+ Добавить слайд</a>
+</div>
+
+<div class="card">
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Изображение</th>
+                <th>Заголовок</th>
+                <th>Описание</th>
+                <th>Порядок</th>
+                <th>Статус</th>
+                <th>Дата создания</th>
+                <th>Действия</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for slide in slides %}
+            <tr>
+                <td>
+                    <img src="{{ url_for('static', filename='uploads/slides/' + slide.image_filename) }}" 
+                         alt="{{ slide.title }}" 
+                         style="width: 100px; height: 60px; object-fit: cover; border-radius: 4px;"
+                         onerror="this.src='https://via.placeholder.com/100x60/2d1b69/ffffff?text=Слайд'">
+                </td>
+                <td>
+                    <strong>{{ slide.title or 'Без заголовка' }}</strong>
+                </td>
+                <td>
+                    {% if slide.description %}
+                    {{ slide.description[:80] }}{% if slide.description|length > 80 %}...{% endif %}
+                    {% else %}
+                    <span style="color: #6c757d;">Нет описания</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <span class="order-badge">{{ slide.order }}</span>
+                </td>
+                <td>
+                    <span class="status-badge {{ 'active' if slide.is_active else 'inactive' }}">
+                        {{ 'Активен' if slide.is_active else 'Скрыт' }}
+                    </span>
+                </td>
+                <td>{{ slide.created_at.strftime('%d.%m.%Y %H:%M') }}</td>
+                <td class="actions">
+                    <a href="/admin/heroslide/{{ slide.id }}/edit" class="action-btn edit">✏️</a>
+                    <form action="/admin/heroslide/{{ slide.id }}/delete" method="POST" style="display: inline;">
+                        <button type="submit" class="action-btn delete" 
+                                onclick="return confirm('Вы уверены, что хотите удалить этот слайд?')">🗑️</button>
+                    </form>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="7" style="text-align: center; padding: 40px;">
+                    <p>Слайды не найдены</p>
+                    <a href="/admin/heroslide/create" class="btn">Добавить первый слайд</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<style>
+.order-badge {
+    display: inline-block;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #8a6eff;
+    color: white;
+    text-align: center;
+    line-height: 30px;
+    font-weight: bold;
+}
+</style>
+
+<div class="card" style="margin-top: 30px;">
+    <h3 style="margin-bottom: 15px;">💡 Подсказки по слайдам</h3>
+    <ul style="color: #666; line-height: 1.6;">
+        <li>Рекомендуемый размер изображений: 1200x600 пикселей</li>
+        <li>Поддерживаемые форматы: JPG, PNG, GIF, WebP</li>
+        <li>Порядок отображения: чем меньше число, тем раньше показывается слайд</li>
+        <li>Только активные слайды отображаются на главной странице</li>
+    </ul>
+</div>
+{% endblock %}

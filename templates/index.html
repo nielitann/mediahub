@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Медиацентр | Медиахаб</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    
+    <section class="hero">
+        <div class="hero-overlay"></div>
+        <div class="burger" id="burger">
+            <div class="burger-line"></div>
+            <div class="burger-line"></div>
+            <div class="burger-line"></div>
+        </div>
+        <div class="social-buttons">
+            <a href="https://t.me/your-link" class="social-btn" target="_blank" rel="noopener noreferrer">
+                <img src="{{ url_for('static', filename='images/telegram-btn.jpg') }}" alt="Telegram">
+            </a>
+            <a href="https://vk.com/your-link" class="social-btn" target="_blank" rel="noopener noreferrer">
+                <img src="{{ url_for('static', filename='images/vk-btn.jpg') }}" alt="VK">
+            </a>
+        </div>
+
+        
+        <nav class="side-menu" id="sideMenu">
+            <a href="#home" class="menu-item">Главная</a>
+            <a href="#about" class="menu-item">О нас</a>
+            <a href="#works" class="menu-item">Наши работы</a>
+            <a href="#social-news" class="menu-item">Новости</a>
+            <a href="#projects" class="menu-item">Проекты</a>
+            <a href="#contact" class="menu-item">Контакты</a>
+        </nav>
+
+        <div class="container">
+            <div class="hero-content">
+                <div class="hero-text">
+                    <h1 class="main-title">МЕДИАЦЕНТР | МЕДИАХАБ</h1>
+                    <p class="college-name">ГБПОУ МО "Ногинский колледж"</p>
+                    <p class="slogan">От идеи до реализации - один шаг с профессиональной командой</p>
+                </div>
+                <div class="hero-carousel">
+                    <div class="carousel-container">
+                        <div class="carousel-track">
+                            {% for slide in hero_slides %}
+                            <div class="carousel-slide">
+                                <img src="{{ url_for('static', filename='uploads/slides/' + slide.image_filename) }}" alt="{{ slide.title }}" onerror="this.src='https://via.placeholder.com/600x400/2d1b69/ffffff?text=Слайд+{{ loop.index }}'">
+                            </div>
+                            {% else %}
+                            <div class="carousel-slide">
+                                <img src="https://via.placeholder.com/600x400/2d1b69/ffffff?text=Слайд+1" alt="Заглушка">
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    
+    <section class="about" id="about">
+        <div class="container">
+            <div class="about-content">
+                <p class="about-text">
+                    Мы — команда будущих профессионалов медиаиндустрии, создающая информационное пространство колледжа. 
+                    Под руководством Евгения Сергеевича Повираева студенты разных специальностей объединяются для 
+                    производства качественного контента: от новостных репортажей и фотографий до видеороликов и дизайн-проектов.
+                    <br><br>
+                    Наша миссия — быть голосом студенчества, освещать самые важные события и давать возможность 
+                    каждому таланту раскрыться в сфере медиа.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    
+    <section class="works-section" id="works">
+        <div class="works-bg">
+            <div class="container">
+                <h2 class="works-title">РАБОТЫ НАШЕЙ КОМАНДЫ "МЕДИАХАБ"</h2>
+                
+                
+                <div class="film-carousel-container">
+                    <div class="film-track">
+                        {% for work in works %}
+                        <div class="film-frame">
+                            <img src="{{ url_for('static', filename='uploads/works/' + work.image_filename) }}" alt="Работа {{ loop.index }}" onerror="this.src='https://via.placeholder.com/300x200/8a6eff/ffffff?text=Работа+{{ loop.index }}'">
+                        </div>
+                        {% else %}
+                        <div class="film-frame">
+                            <img src="https://via.placeholder.com/300x200/8a6eff/ffffff?text=Работа+1" alt="Заглушка">
+                        </div>
+                        <div class="film-frame">
+                            <img src="https://via.placeholder.com/300x200/8a6eff/ffffff?text=Работа+2" alt="Заглушка">
+                        </div>
+                        <div class="film-frame">
+                            <img src="https://via.placeholder.com/300x200/8a6eff/ffffff?text=Работа+3" alt="Заглушка">
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+   
+<section class="social-news" id="social-news">
+    <div class="social-news-bg">
+        <div class="container">
+            <h2 class="social-news-title">Мы в социальных сетях</h2>
+            <div class="telegram-posts-grid">
+                {% for post in telegram_posts %}
+                <div class="telegram-post" 
+                     data-post-id="{{ post.post_id }}" 
+                     data-owner-id="{{ post.owner_id }}"
+                     data-media="{{ post.media_urls | tojson | safe }}"
+                     data-videos="{{ post.video_player_urls | tojson | safe }}">
+                    <div class="post-preview">
+                        {% if post.media_type in ['photo', 'album', 'mixed'] and post.media_urls %}
+                        <div class="post-media preview-media">
+                            <img src="{{ post.media_urls[0] }}" alt="Превью новости" onerror="this.src='https://via.placeholder.com/300x200/251440/ffffff?text=Фото+новости'">
+                            {% if post.media_type == 'album' and post.media_urls|length > 1 %}
+                            <div class="media-type-badge album-badge">
+                                <i class="album-icon">🖼️</i>
+                                <span class="album-count">{{ post.media_urls|length }}</span>
+                            </div>
+                            {% elif post.media_type == 'mixed' %}
+                            <div class="media-type-badge mixed-badge">
+                                <i class="mixed-icon">📹</i>
+                                <span class="album-count">{{ post.media_urls|length }}+</span>
+                            </div>
+                            {% elif post.media_type == 'photo' %}
+                            <div class="media-type-badge photo-badge">
+                                <i class="photo-icon">📷</i>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% elif post.media_type == 'video' and post.media_urls %}
+                        <div class="post-media preview-media">
+                            <img src="{{ post.media_urls[0] }}" alt="Превью видео" onerror="this.src='https://via.placeholder.com/300x200/251440/ffffff?text=Видео+новости'">
+                            <div class="media-type-badge video-badge">
+                                <i class="video-icon">🎬</i>
+                            </div>
+                            <div class="play-button">▶</div>
+                        </div>
+                        {% else %}
+                        <div class="post-media preview-media text-only">
+                            <div class="text-preview">
+                                <i class="text-icon">📝</i>
+                                <span>Текстовая новость</span>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="post-info">
+                            <div class="post-date">{{ post.date.strftime('%d.%m.%Y') if post.date else 'Сегодня' }}</div>
+                            <div class="post-views">👁️ {{ post.views }}</div>
+                        </div>
+                        
+                        <div class="post-text-preview">
+                            {{ post.text[:120] }}{% if post.text|length > 120 %}...{% endif %}
+                        </div>
+                        
+                        <div class="read-more-btn">Читать далее</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <div class="load-more-container">
+                <button class="load-more-btn" id="loadMorePosts">Загрузить еще новости</button>
+            </div>
+        </div>
+    </div>
+</section>
+
+    
+    <div class="modal news-modal" id="newsModal">
+        <div class="modal-content news-modal-content">
+            <span class="close-btn">&times;</span>
+            
+            <div class="news-modal-header">
+                <div class="news-channel-info">
+                    <span class="channel-name">Медиахаб | Новости</span>
+                    <span class="post-date" id="modalPostDate"></span>
+                </div>
+                <div class="news-views" id="modalPostViews"></div>
+            </div>
+            
+            <div class="news-modal-body">
+                <div class="news-media-slider">
+                    <div class="slider-track" id="mediaSliderTrack">
+                    </div>
+                    <button class="slider-nav slider-prev" id="sliderPrev">‹</button>
+                    <button class="slider-nav slider-next" id="sliderNext">›</button>
+                    <div class="slider-indicators" id="sliderIndicators">
+                    </div>
+                </div>
+                <div class="news-text-content">
+                    <p id="modalPostText"></p>
+                </div>
+            </div>
+            <div class="news-modal-footer">
+                <a href="#" class="original-post-link" target="_blank" rel="noopener noreferrer" id="originalPostLink">
+                    📝 Читать оригинал в VK
+                </a>
+            </div>
+        </div>
+    </div>
+
+    
+    <section class="cta-section">
+        <div class="container">
+            <div class="cta-content">
+                <h2 class="cta-title">ТВОИ ИДЕИ ДОЛЖНЫ БЫТЬ УСЛЫШАНЫ!</h2>
+                <p class="cta-subtitle">Фото, видео, текст или дизайн?</p>
+                <p class="cta-text">В нашем медиацентре есть место для каждого таланта</p>
+            </div>
+        </div>
+    </section>
+
+    
+    <section class="feedback-section" id="feedback">
+        <div class="feedback-container">
+            
+            <div class="feedback-text">
+                <h2 class="feedback-main-text">
+                    ЗА КАЖДЫМ <span>ПОСТОМ</span>, <span>СТАТЬЕЙ</span> ИЛИ <span>РОЛИКОМ</span> СТОИТ КТО-ТО:
+                    Кто задал первый вопрос,<br>
+                    Нажал на кнопку записи,<br>
+                    Нашел идеальный ракурс.
+                </h2>
+                <div class="feedback-cta-block">
+                    <h2 class="feedback-cta-text">Это можешь быть <span>ты</span>!
+                        Наш медиацентр — это творческая лаборатория,<br>
+                        где рождаются истории
+                    </h2>
+                </div>
+            </div>
+
+            <div class="feedback-form-wrapper">
+                <div class="form-stripes">
+                    <div class="stripe"></div>
+                    <div class="stripe"></div>
+                    <div class="stripe"></div>
+                    <div class="stripe"></div>
+                    <div class="stripe"></div>
+                    <div class="stripe"></div>
+                </div>
+                
+                
+                <form class="feedback-form" id="feedbackForm" method="POST" action="/submit-feedback">
+                    <h3 class="form-title">ЗАПОЛНИ ФОРМУ</h3>
+                    <p class="form-note">Мы сможем связаться с вами после оставленной заявки для уточнения информации*</p>
+                    
+                    <div class="form-group">
+                        <label for="userName" class="input-label">Ваше имя и фамилия</label>
+                        <input type="text" id="userName" name="name" placeholder="" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="userPhone" class="input-label">Номер телефона</label>
+                        <input type="tel" id="userPhone" name="phone" placeholder="" required>
+                    </div>
+                    
+                    <button type="submit" class="submit-btn">
+                        <img src="{{ url_for('static', filename='images/form-icon.png') }}" alt="Иконка" class="btn-icon" onerror="this.style.display='none'">
+                        ОТПРАВИТЬ ЗАЯВКУ
+                    </button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    
+    <footer class="footer">
+        <div class="footer-container">
+            <p class="footer-text">@Медиацентр "Ногинский колледж"</p>
+            <p class="footer-year">2025-2026</p>
+        </div>
+    </footer>
+
+    <div class="custom-video-player" id="customVideoPlayer">
+        <div class="video-player-container">
+            <div class="video-title" id="videoPlayerTitle">Видео</div>
+            <video class="video-element" id="videoElement">
+                Ваш браузер не поддерживает видео тег.
+            </video>
+            
+            <div class="video-controls" id="videoControls">
+                <div class="progress-controls">
+                    <input type="range" class="progress-bar" id="progressBar" min="0" max="100" value="0">
+                    <div class="time-display">
+                        <span id="currentTime">0:00</span> / <span id="duration">0:00</span>
+                    </div>
+                </div>
+                
+                <div class="main-controls">
+                    <button class="control-btn play-pause" id="playPauseBtn">▶</button>
+                    <button class="control-btn volume-btn" id="volumeBtn">🔊</button>
+                    <input type="range" class="volume-slider" id="volumeSlider" min="0" max="1" step="0.1" value="1">
+                    
+                    <div class="playback-controls" style="position: relative;">
+                        <button class="control-btn speed-btn" id="speedBtn">1x</button>
+                        <div class="speed-options" id="speedOptions">
+                            <button data-speed="0.5">0.5x</button>
+                            <button data-speed="0.75">0.75x</button>
+                            <button data-speed="1" class="active">1x</button>
+                            <button data-speed="1.25">1.25x</button>
+                            <button data-speed="1.5">1.5x</button>
+                            <button data-speed="2">2x</button>
+                        </div>
+                    </div>
+                    
+                    <button class="control-btn skip-backward" id="skipBackward">⏪</button>
+                    <button class="control-btn skip-forward" id="skipForward">⏩</button>
+                    
+                    <button class="control-btn fullscreen-btn" id="fullscreenBtn">⛶</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="iframe-video-player" id="iframeVideoPlayer">
+        <div class="iframe-player-container">
+            <span class="close-iframe-btn">&times;</span>
+            <iframe id="videoIframe" src="" frameborder="0" allowfullscreen></iframe>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

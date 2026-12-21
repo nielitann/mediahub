@@ -1,2 +1,67 @@
-# mediahub
-College media center web portal and admin panel on Flask, SQLAlchemy, VK API and SMTP
+# MediaHub
+
+Веб-портал и админка для студенческого медиацентра колледжа. Делался как нормальная живая витрина: на главной крутятся баннеры, карусель с работами команды, подтягиваются посты из паблика ВК (включая фото и видеоплеер) и висит форма обратной связи для тех, кто хочет влиться в движ.
+
+Раньше всё жило на локальном MySQL и обычном shared-хостинге (Beget через Passenger/WSGI), поэтому конфиг сразу заточен под `os.environ` без зашитых паролей.
+
+## Как тут всё устроено
+
+Вся основная логика сидит в `app.py` на Flask + SQLAlchemy, вход для продакшена — `wsgi.py`, настройки — в `config.py`.
+
+Основные сущности в БД (`db.create_all()` + сиды при первом запуске в `init_db()`):
+- `AdminUser` — админы и суперадмины (пароли через `werkzeug.security`, хеши scrypt/pbkdf2).
+- `VKPost` — кэш постов со стены группы ВК (`post_id`, текст, JSON со ссылками на фото/видео, счётчики просмотров/лайков/репостов и флаг `is_active` для скрытия лишнего).
+- `Work` — карточки работ портфолио (фото, видео/описание, картинка в `static/uploads/works/`).
+- `HeroSlide` — слайды верхнего баннера с сортировкой по `order`.
+- `Feedback` — заявки с формы на сайте (имя, телефон, IP, user-agent, отметка об отправке письма и обработке).
+
+### Интеграции
+
+- **VKService (`wall.get`)**: ходит в VK API `5.131` по сервисному токену, забирает свежие посты группы, разбирает вложения (`photo`, `video`, альбомы) и складывает в БД. Если надо обновить руками — в админке есть кнопка принудительного синка.
+- **EmailService (`smtplib`)**: при новой заявке с главной страницы отправляет HTML-уведомление на почту из `MAIL_RECIPIENT` через SSL/TLS. Если письмо не ушло (например, SMTP отвалился), заявку можно дослать повторно из админки.
+
+### Админка (`/admin`)
+
+Закрыта декораторами `@admin_required` и `@superadmin_required`. Внутри:
+- дашборд со сводкой по активным работам, слайдам, постам ВК и новым заявкам;
+- CRUD по работам портфолио и слайдам баннера с загрузкой картинок (через `secure_filename`, лимит 16 МБ);
+- таблица заявок с фильтрами («Новые» / «Обработанные» / «Все»);
+- управление спарсенными постами ВК (скрыть, показать, удалить, обновить);
+- управление другими админами (только под `is_superadmin`).
+
+## Стек
+
+- Python 3.10+, Flask 2.3, Flask-SQLAlchemy 3.0
+- MySQL / MariaDB (`PyMySQL` / `Flask-MySQLdb`) или любой SQLAlchemy URI
+- Vanilla JS (`static/js/script.js`) + свой CSS (`static/css/style.css`) + Jinja2-шаблоны
+
+## Локальный запуск
+
+1. Клонируем и ставим зависимости:
+
+```bash
+python -m venv venv
+# Windows:
+venv\Scripts\activate
+# Linux/macOS:
+source venv/bin/activate
+
+pip install -r requirements.txt
+```
+
+2. Настраиваем окружение по `.env.example` (или передаём переменные в систему):
+   - `SECRET_KEY` — секрет для Flask-сессий;
+   - `MYSQL_HOST`, `MYSQL_PORT`, `MYSQL_DB`, `MYSQL_USER`, `MYSQL_PASSWORD` (либо сразу готовый `SQLALCHEMY_DATABASE_URI`, для быстрого теста хоть `sqlite:///mediahub.db`);
+   - `VK_SERVICE_TOKEN`, `VK_GROUP_ID` — чтобы подтягивать стену ВК;
+   - `MAIL_SERVER`, `MAIL_PORT`, `MAIL_USE_SSL`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_RECIPIENT` — если нужна отправка заявок на почту;
+   - `DEFAULT_ADMIN_USER`, `DEFAULT_ADMIN_PASSWORD`, `DEFAULT_ADMIN_EMAIL` — логин/пароль первого суперадмина (по умолчанию создаётся `admin`, пароль лучше сразу поменять в окружении, чтобы не словить геморрой в проде).
+
+3. Запускаем:
+
+```bash
+python app.py
+```
+
+При старте `init_db()` сам создаст таблицы, подпапки в `static/uploads/` (`slides`, `works`, `vk`), дефолтного админа и пару тестовых слайдов/работ. Админка откроется на `http://localhost:5000/admin/login`.
+
+Для деплоя под Gunicorn / Passenger используется `wsgi.py` (`application`).
